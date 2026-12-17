@@ -63,3 +63,15 @@ test('지난날을 쓸 때는 그날에 대해 묻고 그 날짜로 저장한다
   fireEvent.click(screen.getByRole('button', { name: '저장하기' }))
   await waitFor(() => expect(saveDiary).toHaveBeenCalledWith('라면', { date: '2026-12-15', isEditing: false }))
 })
+
+test('저장한 일기에 힘든 표현이 있으면 정도에 맞는 도움을 바로 보여준다', () => {
+  render(<DiaryEditor date="2026-12-17" saved="너무 힘들다" />)
+  expect(screen.getByText(/산책/)).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /109/ })).not.toBeInTheDocument()
+  cleanup()
+
+  render(<DiaryEditor date="2026-12-17" saved="사라지고 싶다" />)
+  expect(screen.getByRole('link', { name: /109/ })).toHaveAttribute('href', 'tel:109')
+  expect(screen.getByText(/정신건강의학과/)).toBeInTheDocument()
+  expect(screen.queryByText(/산책/)).not.toBeInTheDocument()
+})

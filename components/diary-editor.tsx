@@ -3,9 +3,11 @@
 import { useState, useTransition } from 'react'
 
 import { saveDiary } from '@/app/(diary)/actions'
+import { MildSupport, SevereSupport } from '@/components/support'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
+import { distressOf } from '@/lib/distress'
 import { formatDay } from '@/lib/format'
 
 const QUESTIONS = [
@@ -44,11 +46,13 @@ export function DiaryEditor({
       if (!result.error) setIsEditing(false)
     })
 
+  const distress = isEditing ? null : distressOf(text)
+
   return (
     <>
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{formatDay(date)}</p>
-        <h1>{isEditing ? `${isPastDay ? '이날' : '오늘'} 하루는 어땠나요?` : isPastDay ? '이날도 남겼어요.' : '오늘도 남겼어요. 잘 자요.'}</h1>
+        <h1>{isEditing ? `${isPastDay ? '이날' : '오늘'} 하루는 어땠나요?` : isPastDay ? '이날도 남겼어요.' : distress === 'severe' ? '오늘도 남겼어요.' : '오늘도 남겼어요. 잘 자요.'}</h1>
       </div>
       {isEditing ? (
         <div className="flex flex-col gap-3">
@@ -92,6 +96,8 @@ export function DiaryEditor({
           </CardContent>
         </Card>
       )}
+      {distress === 'severe' && <SevereSupport />}
+      {distress === 'mild' && <MildSupport />}
     </>
   )
 }

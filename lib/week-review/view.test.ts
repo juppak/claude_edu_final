@@ -36,3 +36,10 @@ test('만드는 도중에 다시 열면 이어서 만든다', () => {
     reviewView({ dayCount: 3, consented: true, review: { tone: null, has_picture: false, failure: null } })
   ).toBe('make')
 })
+
+test('AI가 읽지 않는 주에도 일기의 힘든 정도에 맞는 도움을 보여준다', () => {
+  expect(reviewView({ dayCount: 1, consented: false, review: empty, distress: 'severe' })).toBe('crisis')
+  expect(reviewView({ dayCount: 5, consented: false, review: empty, distress: 'severe' })).toBe('crisis')
+  expect(reviewView({ dayCount: 2, consented: true, review: empty, distress: 'mild' })).toBe('comfort')
+  expect(reviewView({ dayCount: 4, consented: false, review: empty, distress: 'mild' })).toBe('consent')
+})

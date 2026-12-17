@@ -6,9 +6,11 @@ import { AiConsentButton } from '@/components/ai-consent'
 import { DiaryList } from '@/components/diary-list'
 import { LinkButton } from '@/components/link-button'
 import { MakeReview } from '@/components/make-review'
+import { MildSupport, SevereSupport } from '@/components/support'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { WeekMeme } from '@/components/week-meme'
 import { getDiaries, getWeekRange, requireUser } from '@/lib/diaries'
+import { distressOfDays } from '@/lib/distress'
 import { formatRange, formatWeekday } from '@/lib/format'
 import type { WeekReview } from '@/lib/week-review/ai'
 import { findPeriod } from '@/lib/week-review/period'
@@ -37,7 +39,8 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
   // The first look back opens once its three days are written, so it has no meme.
   if (dayCount < (found.isFirst ? MIN_REVIEW_DAYS : 1)) notFound()
 
-  const view = reviewView({ dayCount, consented: profile.ai_consent_at !== null, review })
+  const distress = distressOfDays(diaries.map((diary) => diary.content))
+  const view = reviewView({ dayCount, consented: profile.ai_consent_at !== null, review, distress })
   const period = <p className="text-sm text-muted-foreground">{formatRange(range)}</p>
   const tryLater =
     review?.failure === 'quota'
@@ -55,16 +58,20 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
         </>
       )}
 
+      {view === 'comfort' && (
+        <>
+          {period}
+          <h1>힘든 날에도 {dayCount}일을 남겼어요</h1>
+          <p>쉽지 않은 날이었을 텐데, 짧게라도 적어 두었네요.</p>
+          <MildSupport />
+        </>
+      )}
+
       {view === 'crisis' && (
         <>
           {period}
-          <h1>많이 힘든 한 주였군요</h1>
-          <p>
-            일기에 적어 둔 이야기가 마음에 걸려요. 혼자 견디지 않아도 괜찮아요. 자살예방상담전화 109에서
-            하루 24시간 언제든 이야기를 들어 줘요.
-          </p>
-          <p>지금 바로 위험하다고 느끼면 119에 전화하거나 가까운 사람에게 곁에 있어 달라고 말해 주세요.</p>
-          <LinkButton href="tel:109">109에 전화하기</LinkButton>
+          <h1>많이 힘들었군요</h1>
+          <SevereSupport />
         </>
       )}
 
@@ -84,6 +91,7 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
               <AiConsentButton />
             </CardContent>
           </Card>
+          {distress === 'mild' && <MildSupport />}
         </>
       )}
 
@@ -133,12 +141,7 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
             <h1>{review.title}</h1>
             <p>{review.summary}</p>
           </div>
-          {review.tone === 'tired' && (
-            <section className="flex flex-col gap-1 rounded-2xl bg-secondary px-4 py-3">
-              <h2>내일은 10분만 걸어 볼까요?</h2>
-              <p>멀리 가지 않아도 괜찮아요. 집 앞 한 바퀴면 충분해요.</p>
-            </section>
-          )}
+          {review.tone === 'tired' && <MildSupport />}
           <Card>
             <CardHeader>
               <CardTitle>다시 보는 순간</CardTitle>
