@@ -23,11 +23,11 @@ export function ProfileForm({
     <form action={formAction}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">이메일</FieldLabel>
           <Input id="email" type="email" value={email} readOnly disabled />
         </Field>
         <Field data-invalid={state.status === 'error' || undefined}>
-          <FieldLabel htmlFor="display_name">Display name</FieldLabel>
+          <FieldLabel htmlFor="display_name">이름</FieldLabel>
           <Input
             id="display_name"
             name="display_name"
@@ -40,8 +40,8 @@ export function ProfileForm({
             </FieldDescription>
           )}
         </Field>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving...' : 'Save'}
+        <Button type="submit" variant="outline" size="touch" disabled={isPending}>
+          {isPending ? '저장하는 중…' : '저장하기'}
         </Button>
       </FieldGroup>
     </form>

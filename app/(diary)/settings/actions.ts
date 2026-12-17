@@ -15,7 +15,7 @@ export async function updateDisplayName(
   // Verify the user on the server; never trust client state for authorization.
   const { data } = await supabase.auth.getClaims()
   const userId = data?.claims?.sub
-  if (!userId) return { status: 'error', message: 'Please sign in again.' }
+  if (!userId) return { status: 'error', message: '다시 로그인해 주세요.' }
 
   const displayName = String(formData.get('display_name') ?? '').trim()
 
@@ -24,8 +24,8 @@ export async function updateDisplayName(
     .update({ display_name: displayName === '' ? null : displayName })
     .eq('id', userId)
 
-  if (error) return { status: 'error', message: error.message }
+  if (error) return { status: 'error', message: '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.' }
 
   revalidatePath('/settings')
-  return { status: 'saved', message: 'Saved.' }
+  return { status: 'saved', message: '저장했어요.' }
 }

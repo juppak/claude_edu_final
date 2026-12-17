@@ -38,9 +38,9 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // Only /settings requires a signed-in user. This is an optimistic check;
-  // the page itself verifies the user again on the server.
-  if (!user && request.nextUrl.pathname.startsWith('/settings')) {
+  // Everything except the auth pages requires a signed-in user. This is an
+  // optimistic check; each page verifies the user again on the server.
+  if (!user && !request.nextUrl.pathname.startsWith('/auth/')) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     url.search = ''

@@ -1,120 +1,128 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { authErrorMessage } from '@/lib/auth-error'
 import { createClient } from '@/lib/client'
 import { safeNextPath } from '@/lib/safe-next-path'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import Link from 'next/link'
 
-export function SignUpForm({ className, ...props }: React.ComponentPropsWithoutRef<'div'>) {
+export function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeatPassword, setRepeatPassword] = useState('')
+  const [aiConsent, setAiConsent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
-    const supabase = createClient()
-    setIsLoading(true)
     setError(null)
-
     if (password !== repeatPassword) {
-      setError('Passwords do not match')
-      setIsLoading(false)
+      setError('비밀번호가 서로 달라요.')
       return
     }
 
+    setIsLoading(true)
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password })
+      const { data, error } = await createClient().auth.signUp({
+        email,
+        password,
+        options: { data: { ai_consent: aiConsent } },
+      })
       if (error) throw error
       // Email confirmation is off, so sign-up already returns a session.
       if (!data.session) {
         throw new Error('Sign-up did not start a session. Check that email confirmation is disabled.')
       }
       const next = new URLSearchParams(window.location.search).get('next')
-      router.push(safeNextPath(next, '/settings'))
-      // The shared header is rendered on the server, so refresh it explicitly.
+      router.push(safeNextPath(next, '/'))
       router.refresh()
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'An error occurred')
-    } finally {
+      setError(authErrorMessage(error))
       setIsLoading(false)
     }
   }
 
   return (
-    <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-medium text-lg tracking-normal">Sign up</CardTitle>
-          <CardDescription>Create a new account</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSignUp}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="repeat-password">Repeat Password</Label>
-                </div>
-                <Input
-                  id="repeat-password"
-                  type="password"
-                  required
-                  value={repeatPassword}
-                  onChange={(e) => setRepeatPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Creating an account...' : 'Sign up'}
-              </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Already have an account?{' '}
+    <Card>
+      <CardContent>
+        <form onSubmit={handleSignUp}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="email">이메일</FieldLabel>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="password">비밀번호</FieldLabel>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="repeat-password">비밀번호 확인</FieldLabel>
+              <Input
+                id="repeat-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={repeatPassword}
+                onChange={(e) => setRepeatPassword(e.target.value)}
+              />
+            </Field>
+            <Field orientation="horizontal">
+              <Checkbox
+                id="ai-consent"
+                checked={aiConsent}
+                onCheckedChange={(checked) => setAiConsent(checked)}
+              />
+              <FieldContent>
+                <FieldLabel htmlFor="ai-consent">[선택] 주간 요약과 그림 받기</FieldLabel>
+                <FieldDescription>
+                  매주 일기 내용을 AI 서비스(Cloudflare)로 보내 만들어요. 보낸 내용은 AI 학습에 쓰이지
+                  않아요. 동의하지 않아도 일기를 쓸 수 있고, 설정에서 바꿀 수 있어요.
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+            {error && <FieldError>{error}</FieldError>}
+            <Button type="submit" size="touch" disabled={isLoading}>
+              {isLoading ? '가입하는 중…' : '가입하고 시작하기'}
+            </Button>
+            <p className="text-center text-sm">
+              이미 계정이 있나요?{' '}
               <Link href="/auth/login" className="underline underline-offset-4">
-                Sign in
+                로그인
               </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            </p>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
   )
 }
