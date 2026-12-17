@@ -47,23 +47,34 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
       ? '오늘 만들 수 있는 양이 다 찼어요. 오전 9시 이후에 다시 만들 수 있어요.'
       : '조금 뒤에 다시 시도해 주세요.'
 
+  const isShort = dayCount < MIN_REVIEW_DAYS
+  const shortWeek =
+    view === 'comfort' || distress === 'mild' ? (
+      <>
+        <h1>힘든 날에도 {dayCount}일을 남겼어요</h1>
+        <p>쉽지 않은 날이었을 텐데, 짧게라도 적어 두었네요.</p>
+        <MildSupport />
+      </>
+    ) : (
+      <>
+        <WeekMeme start={start} dayCount={dayCount} />
+        <h1>{dayCount}일을 남겼어요</h1>
+        <p>이번 주에 3일만 남겨 보세요. 한 주를 그림으로 돌려드릴게요.</p>
+      </>
+    )
+
   return (
     <>
-      {view === 'meme' && (
+      {isShort && (view === 'make' || view === 'comfort' || view === 'meme') && (
         <>
           {period}
-          <WeekMeme start={start} dayCount={dayCount} />
-          <h1>{dayCount}일을 남겼어요</h1>
-          <p>이번 주에 3일만 남겨 보세요. 한 주를 그림으로 돌려드릴게요.</p>
-        </>
-      )}
-
-      {view === 'comfort' && (
-        <>
-          {period}
-          <h1>힘든 날에도 {dayCount}일을 남겼어요</h1>
-          <p>쉽지 않은 날이었을 텐데, 짧게라도 적어 두었네요.</p>
-          <MildSupport />
+          {view === 'make' ? (
+            <MakeReview start={start} isAutomatic>
+              {shortWeek}
+            </MakeReview>
+          ) : (
+            shortWeek
+          )}
         </>
       )}
 
@@ -83,7 +94,7 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
             <CardHeader>
               <CardTitle>요약과 그림으로도 볼까요?</CardTitle>
               <CardDescription>
-                일기 내용을 AI 서비스(Cloudflare)로 보내 만들어요. 보낸 내용은 AI 학습에 쓰이지 않아요.
+                일기 내용을 AI 서비스(Cloudflare)로 보내 만들고, 힘든 주에는 알맞은 도움을 고르는 데도 써요. 보낸 내용은 AI 학습에 쓰이지 않아요.
                 설정에서 언제든 끌 수 있어요.
               </CardDescription>
             </CardHeader>
@@ -95,7 +106,7 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
         </>
       )}
 
-      {(view === 'make' || view === 'failed') && (
+      {!isShort && (view === 'make' || view === 'failed') && (
         <>
           {period}
           <MakeReview key={view} start={start} isAutomatic={view === 'make'} buttonLabel="다시 시도하기">

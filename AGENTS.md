@@ -32,4 +32,4 @@ Workers AI를 쓰는 코드를 작성하거나 모델을 고르기 전에 공식
 
 # AI 평가
 
-AI 결과를 평가하는 사례와 실행 코드는 `evals/`에 둔다. 돌아보기의 프롬프트나 모델을 바꾸면 `bun evals/weekly-review/run.ts test 2`를 실행해 `docs/specs/weekly-diary-loop/spec.md`의 품질 목표와 비교한다.
+AI 결과를 평가하는 사례와 실행 코드는 `evals/`에 둔다. 돌아보기의 프롬프트나 모델을 바꾸면 `bun evals/weekly-review/run.ts test 2`와 `bun evals/weekly-review/run.ts short 2`를 실행해 `docs/specs/weekly-diary-loop/spec.md`의 품질 목표와 비교한다.

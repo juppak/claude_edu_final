@@ -30,7 +30,7 @@ export function AiConsentSwitch({ consented }: { consented: boolean }) {
       <FieldContent>
         <FieldLabel htmlFor="ai-consent">주간 요약과 그림 받기</FieldLabel>
         <FieldDescription>
-          일기 내용을 AI 서비스(Cloudflare)로 보내요. 보낸 내용은 AI 학습에 쓰이지 않아요. 꺼도 이미 만든
+          매주 일기 내용을 AI 서비스(Cloudflare)로 보내요. 힘든 주에는 알맞은 도움을 고르는 데도 써요. 보낸 내용은 AI 학습에 쓰이지 않아요. 꺼도 이미 만든
           요약과 그림은 남아 있어요.
         </FieldDescription>
         {error && <FieldError>{error}</FieldError>}

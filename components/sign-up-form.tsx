@@ -105,8 +105,8 @@ export function SignUpForm() {
               <FieldContent>
                 <FieldLabel htmlFor="ai-consent">[선택] 주간 요약과 그림 받기</FieldLabel>
                 <FieldDescription>
-                  매주 일기 내용을 AI 서비스(Cloudflare)로 보내 만들어요. 보낸 내용은 AI 학습에 쓰이지
-                  않아요. 동의하지 않아도 일기를 쓸 수 있고, 설정에서 바꿀 수 있어요.
+                  매주 일기 내용을 AI 서비스(Cloudflare)로 보내 만들고, 힘든 주에는 알맞은 도움을 고르는 데도
+                  써요. 보낸 내용은 AI 학습에 쓰이지 않아요. 동의하지 않아도 일기를 쓸 수 있고, 설정에서 바꿀 수 있어요.
                 </FieldDescription>
               </FieldContent>
             </Field>

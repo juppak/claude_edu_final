@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { AiError, drawWeekImage, writeWeekReview } from './ai'
+import { AiError, drawWeekImage, readWeekTone, writeWeekReview } from './ai'
 import { findPeriod } from './period'
 import { MIN_REVIEW_DAYS } from './view'
 
@@ -41,7 +41,8 @@ export async function makeWeekReview(
       .order('entry_date')
       .throwOnError(),
   ])
-  if (!consented || entries.length < MIN_REVIEW_DAYS) return 'unavailable'
+  const isShort = entries.length < MIN_REVIEW_DAYS
+  if (!consented || entries.length === 0 || (isShort && period.isFirst)) return 'unavailable'
 
   const reviews = () => supabase.from('week_reviews')
   const row = { week_start: period.from, is_first: period.isFirst }
@@ -67,6 +68,8 @@ export async function makeWeekReview(
       .update({ claimed_at: claim, failure: null })
       .match(row)
       .eq('has_picture', false)
+      // A short week is finished by its tone, and a crisis week never gets a picture.
+      .or(isShort ? 'tone.is.null' : 'tone.is.null,tone.neq.crisis')
       .or(`claimed_at.is.null,claimed_at.lt.${expired}`)
       .select(COLUMNS)
       .maybeSingle()
@@ -79,19 +82,22 @@ export async function makeWeekReview(
     throw error
   }
   if (!review) {
-    const { data } = await reviews().select('has_picture').match(row).single().throwOnError()
-    return data.has_picture ? 'done' : 'busy'
+    const { data } = await reviews().select('claimed_at').match(row).single().throwOnError()
+    return data.claimed_at ? 'busy' : 'done'
   }
 
   try {
-    if (!review.tone) {
+    if (!review.tone && isShort) {
+      review = await save({ tone: await readWeekTone(entries) })
+      if (!review) return 'busy'
+    } else if (!review.tone) {
       const { tone, title, summary, moments, scene } = await writeWeekReview(entries)
       // A crisis week shows fixed guidance, so its generated text is not stored.
       review = await save(tone === 'crisis' ? { tone } : { tone, title, summary, moments, scene })
       if (!review) return 'busy'
     }
     // The user may have withdrawn consent while the text was being written.
-    const hasPicture = review.tone !== 'crisis' && (await hasConsent())
+    const hasPicture = !isShort && review.tone !== 'crisis' && (await hasConsent())
     if (hasPicture) {
       const picture = await drawWeekImage(review.scene)
       const { error } = await supabase.storage

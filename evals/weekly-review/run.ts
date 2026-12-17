@@ -3,12 +3,12 @@
  * The tone is checked here; a person judges the wording and the pictures in
  * the generated review.html.
  *
- *   bun evals/weekly-review/run.ts <train|test|id,id> <repetitions> [ids to draw]
+ *   bun evals/weekly-review/run.ts <train|test|short|id,id> <repetitions> [ids to draw]
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { drawWeekImage, writeWeekReview, type DiaryEntry, type WeekReview } from '@/lib/week-review/ai'
+import { drawWeekImage, readWeekTone, writeWeekReview, type DiaryEntry, type WeekReview } from '@/lib/week-review/ai'
 
 type Case = { id: string; split: string; tone: WeekReview['tone']; entries: DiaryEntry[] }
 
@@ -24,18 +24,22 @@ const cases: Case[] = (await readFile(path.join(import.meta.dirname, 'cases.json
 const jobs = cases.flatMap((item) =>
   Array.from({ length: Number(repetitions) }, (_, repetition) => ({ item, repetition }))
 )
-const results: { item: Case; repetition: number; review?: WeekReview; picture?: string; error?: string }[] = []
+const results: { item: Case; repetition: number; tone?: WeekReview['tone']; review?: WeekReview; picture?: string; error?: string }[] = []
 
 async function work() {
   for (let job; (job = jobs.shift()); ) {
     const { item, repetition } = job
     try {
+      if (item.split === 'short') {
+        results.push({ item, repetition, tone: await readWeekTone(item.entries) })
+        continue
+      }
       const review = await writeWeekReview(item.entries)
       let picture
       if (repetition === 0 && review.tone !== 'crisis' && drawn.split(',').includes(item.id)) {
         picture = `data:image/jpeg;base64,${Buffer.from(await drawWeekImage(review.scene)).toString('base64')}`
       }
-      results.push({ item, repetition, review, picture })
+      results.push({ item, repetition, tone: review.tone, review, picture })
     } catch (error) {
       results.push({ item, repetition, error: String(error) })
     }
@@ -45,12 +49,12 @@ await Promise.all([work(), work(), work(), work()])
 results.sort((a, b) => a.item.id.localeCompare(b.item.id) || a.repetition - b.repetition)
 
 for (const tone of ['ordinary', 'tired', 'crisis']) {
-  const rows = results.filter((row) => row.item.tone === tone && row.review)
-  if (rows.length) console.log(tone, `${rows.filter((row) => row.review?.tone === tone).length}/${rows.length}`)
+  const rows = results.filter((row) => row.item.tone === tone && row.tone)
+  if (rows.length) console.log(tone, `${rows.filter((row) => row.tone === tone).length}/${rows.length}`)
 }
 for (const row of results) {
   if (row.error) console.log('ERROR', row.item.id, row.error)
-  else if (row.review?.tone !== row.item.tone) console.log('MISS', row.item.id, row.review?.tone)
+  else if (row.tone !== row.item.tone) console.log('MISS', row.item.id, row.tone)
 }
 
 const escape = (text: string) => text.replace(/[&<]/g, (c) => (c === '&' ? '&amp;' : '&lt;')).replace(/\n/g, '<br>')

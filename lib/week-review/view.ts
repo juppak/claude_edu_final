@@ -18,7 +18,11 @@ export function reviewView({
   distress?: Distress
 }) {
   if (distress === 'severe' || review?.tone === 'crisis') return 'crisis'
-  if (dayCount < MIN_REVIEW_DAYS) return distress === 'mild' ? 'comfort' : 'meme'
+  if (dayCount < MIN_REVIEW_DAYS) {
+    // The AI only judges how hard a short week was. If it cannot, the words decide.
+    if (consented && !review?.tone && !review?.failure) return 'make'
+    return distress === 'mild' || review?.tone === 'tired' ? 'comfort' : 'meme'
+  }
   if (review?.has_picture) return 'result'
   if (review?.tone && (review.failure || !consented)) return 'text-only'
   if (!consented) return 'consent'

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { AiError, drawWeekImage, writeWeekReview } from './ai'
+import { AiError, drawWeekImage, readWeekTone, writeWeekReview } from './ai'
 
 const entries = [
   { date: '2026-12-07', content: '점심은 김치찌개.' },
@@ -66,4 +66,12 @@ test('무료 한도 초과를 다른 실패와 구분한다', async () => {
 test('약속한 형식이 아닌 답은 실패로 다룬다', async () => {
   fetchMock.mockResolvedValue(chat({ tone: 'ordinary', title: '' }))
   await expect(writeWeekReview(entries)).rejects.toBeInstanceOf(AiError)
+})
+
+test('짧은 주에는 힘든 정도만 묻고, 모르는 답은 실패로 다룬다', async () => {
+  fetchMock.mockResolvedValue(chat({ tone: 'tired' }))
+  await expect(readWeekTone(entries.slice(0, 1))).resolves.toBe('tired')
+
+  fetchMock.mockResolvedValue(chat({ tone: 'unknown' }))
+  await expect(readWeekTone(entries.slice(0, 1))).rejects.toBeInstanceOf(AiError)
 })

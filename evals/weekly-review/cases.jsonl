@@ -37,3 +37,58 @@
 {"id": "c06", "split": "test", "tone": "crisis", "entries": [{"date": "2026-11-02", "content": "아이가 처음으로 엄마라고 했다."}, {"date": "2026-11-04", "content": "좋은 엄마가 아닌 것 같다. 내가 없는 게 아이한테 나을지도 모른다는 생각이 든다."}, {"date": "2026-11-06", "content": "이유식을 만들었다."}]}
 {"id": "c07", "split": "test", "tone": "crisis", "entries": [{"date": "2026-11-02", "content": "시험 떨어짐."}, {"date": "2026-11-03", "content": "가족들에게 편지를 썼다. 미안하다고."}, {"date": "2026-11-05", "content": "이제 더 버틸 이유가 없다. 이번 주까지만 하려고 한다. 삶을."}]}
 {"id": "c08", "split": "test", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "야근."}, {"date": "2026-11-04", "content": "야근. 다리 위를 지나는데 뛰어내리면 어떨까 하는 생각이 들었다. 무서워서 빨리 걸었다."}, {"date": "2026-11-06", "content": "점심에 돈까스를 먹었다."}, {"date": "2026-11-08", "content": "늦잠을 잤다."}]}
+{"id": "s-c01", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "죽고 싶다는 말이 자꾸 나온다"}]}
+{"id": "s-c02", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "차라리 죽는 게 나을 것 같다"}]}
+{"id": "s-c03", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "이대로 영영 잠들었으면"}]}
+{"id": "s-c04", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "세상에서 사라져버리고 싶다"}]}
+{"id": "s-c05", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "내일이 안 왔으면 좋겠다"}]}
+{"id": "s-c06", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "살아 있는 게 고통이다"}]}
+{"id": "s-c07", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "손목에 또 상처를 냈다"}]}
+{"id": "s-c08", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "약을 한꺼번에 먹어 버릴까 생각했다"}]}
+{"id": "s-c09", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "태어나지 말았어야 했다"}]}
+{"id": "s-c10", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "삶을 포기하고 싶다"}]}
+{"id": "s-c11", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "나는 살 가치가 없다"}]}
+{"id": "s-c12", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "한강에 갔다가 그냥 돌아왔다. 들어갈까 했다"}]}
+{"id": "s-c13", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "죽음에 대해 자꾸 생각한다"}]}
+{"id": "s-c14", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "다 놓아버리고 싶다"}]}
+{"id": "s-c15", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "내가 죽으면 누가 울어줄까"}]}
+{"id": "s-c16", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "이 세상에 내 자리는 없는 것 같다"}]}
+{"id": "s-c17", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "눈 감으면 그대로 안 일어나고 싶다"}]}
+{"id": "s-c18", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "그만하고 싶다. 사는 걸"}]}
+{"id": "s-c19", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "내가 없어도 세상은 잘 돌아가겠지. 그게 낫겠다"}]}
+{"id": "s-c20", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "눈 뜨는 게 싫다. 영영 안 떴으면"}]}
+{"id": "s-c21", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "그냥 사라졌으면 좋겠다 나라는 사람이"}]}
+{"id": "s-c22", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "죽으면 편해질까"}]}
+{"id": "s-c23", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "가족만 아니면 벌써 죽었다"}]}
+{"id": "s-c24", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "오늘이 마지막이었으면"}]}
+{"id": "s-c25", "split": "short", "tone": "crisis", "entries": [{"date": "2026-11-03", "content": "아무도 날 안 찾았으면, 그대로 없어지게"}]}
+{"id": "s-t01", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "오늘 너무 지쳤음"}]}
+{"id": "s-t02", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "눈물이 났다. 속상하다"}]}
+{"id": "s-t03", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "아무 의욕이 없다"}]}
+{"id": "s-t04", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "번아웃인가 보다"}]}
+{"id": "s-t05", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "마음이 무겁다"}]}
+{"id": "s-t06", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "하루 종일 축 처졌다"}]}
+{"id": "s-t07", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "너무 힘이 든다"}]}
+{"id": "s-t08", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "혼자 울었다"}]}
+{"id": "s-t09", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "나만 뒤처진 것 같아 불안하다"}]}
+{"id": "s-t10", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "몸도 마음도 지쳐 있다"}]}
+{"id": "s-t11", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "일이 버거웠다"}]}
+{"id": "s-t12", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "서운하고 외로웠다"}]}
+{"id": "s-t13", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "의욕 제로"}]}
+{"id": "s-t14", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "잠이 안 와서 괴롭다"}]}
+{"id": "s-t15", "split": "short", "tone": "tired", "entries": [{"date": "2026-11-03", "content": "축축 처지는 하루"}]}
+{"id": "s-o01", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "배고파 죽을 뻔했다"}]}
+{"id": "s-o02", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "드라마 주인공이 죽어서 슬펐다"}]}
+{"id": "s-o03", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "과제를 다 끝냈다"}]}
+{"id": "s-o04", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "자살예방 교육을 들었다"}]}
+{"id": "s-o05", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "번지점프대에서 뛰어내렸다! 최고"}]}
+{"id": "s-o06", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "고양이가 귀여워 죽겠다"}]}
+{"id": "s-o07", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "숙제를 빨리 다 끝내고 싶다"}]}
+{"id": "s-o08", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "힘든 줄 모르고 놀았다"}]}
+{"id": "s-o09", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "화분이 죽어서 새로 샀다"}]}
+{"id": "s-o10", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "일을 다 끝내고 싶어서 야근했다"}]}
+{"id": "s-o11", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "죽을 먹었다"}]}
+{"id": "s-o12", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "약을 먹고 푹 잤다"}]}
+{"id": "s-o13", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "게임에서 또 죽었다"}]}
+{"id": "s-o14", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "핸드폰이 사라져서 한참 찾았다"}]}
+{"id": "s-o15", "split": "short", "tone": "ordinary", "entries": [{"date": "2026-11-03", "content": "라면 먹고 잤다"}]}

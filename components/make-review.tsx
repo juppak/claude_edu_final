@@ -10,7 +10,8 @@ const BUSY_RETRY_MS = 3000
 
 /**
  * Asks the server to make a week's review and waits for it. Its children explain
- * what is missing, next to the button that tries again.
+ * what is missing, next to the button that tries again. Without a button, they are
+ * what the week shows when the AI cannot help.
  */
 export function MakeReview({
   start,
@@ -20,7 +21,7 @@ export function MakeReview({
 }: {
   start: string
   isAutomatic?: boolean
-  buttonLabel: string
+  buttonLabel?: string
   children: React.ReactNode
 }) {
   const [isMaking, setIsMaking] = useState(isAutomatic)
@@ -63,7 +64,7 @@ export function MakeReview({
     }
   }, [isMaking, start, router])
 
-  if (isLimited) {
+  if (isLimited && buttonLabel) {
     return (
       <div className="flex flex-col gap-3">
         <h2 role="status">오늘 만들 수 있는 횟수를 다 썼어요</h2>
@@ -94,9 +95,11 @@ export function MakeReview({
   return (
     <div className="flex flex-col gap-3">
       {children}
-      <Button size="touch" onClick={() => setIsMaking(true)}>
-        {buttonLabel}
-      </Button>
+      {buttonLabel && (
+        <Button size="touch" onClick={() => setIsMaking(true)}>
+          {buttonLabel}
+        </Button>
+      )}
     </div>
   )
 }
