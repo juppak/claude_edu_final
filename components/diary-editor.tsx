@@ -16,7 +16,15 @@ const QUESTIONS = [
   '오늘 조금 귀찮았던 일은 뭐였나요?',
 ]
 
-export function DiaryEditor({ date, saved }: { date: string; saved: string | null }) {
+export function DiaryEditor({
+  date,
+  saved,
+  isPastDay = false,
+}: {
+  date: string
+  saved: string | null
+  isPastDay?: boolean
+}) {
   const [isEditing, setIsEditing] = useState(saved === null)
   const [text, setText] = useState(saved ?? '')
   const [question, setQuestion] = useState<number>()
@@ -25,7 +33,11 @@ export function DiaryEditor({ date, saved }: { date: string; saved: string | nul
 
   const save = () =>
     startSaving(async () => {
-      const result = await saveDiary(text, saved === null ? null : date).catch(() => ({
+      const result = await saveDiary(text, {
+        // A new diary for today belongs to the day it is saved on, not opened on.
+        date: isPastDay || saved !== null ? date : undefined,
+        isEditing: saved !== null,
+      }).catch(() => ({
         error: '연결이 불안정해요. 쓰던 내용은 그대로 있으니 다시 눌러 주세요.',
       }))
       setError(result.error)
@@ -36,17 +48,17 @@ export function DiaryEditor({ date, saved }: { date: string; saved: string | nul
     <>
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">{formatDay(date)}</p>
-        <h1>{isEditing ? '오늘 하루는 어땠나요?' : '오늘도 남겼어요. 잘 자요.'}</h1>
+        <h1>{isEditing ? `${isPastDay ? '이날' : '오늘'} 하루는 어땠나요?` : isPastDay ? '이날도 남겼어요.' : '오늘도 남겼어요. 잘 자요.'}</h1>
       </div>
       {isEditing ? (
         <div className="flex flex-col gap-3">
           {question !== undefined && (
             <p role="status" className="rounded-2xl bg-secondary px-4 py-3 font-medium">
-              {QUESTIONS[question]}
+              {isPastDay ? QUESTIONS[question].replace(/^(오늘|지금)/, '그날') : QUESTIONS[question]}
             </p>
           )}
           <Textarea
-            aria-label="오늘 일기"
+            aria-label={isPastDay ? `${formatDay(date)} 일기` : '오늘 일기'}
             placeholder="3–5줄이면 충분해요. 한 줄도 괜찮아요."
             className="min-h-44 p-4"
             maxLength={2000}

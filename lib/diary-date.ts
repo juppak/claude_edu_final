@@ -20,3 +20,10 @@ export const isWeekClosed = (start: string, now: Date) => diaryDate(now) > weekE
 /** Whether a value from a URL names a real Monday. */
 export const isWeekStart = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && weekStart(value) === value
+
+/** The sign-up day and the two days before it, which a new user may also write. */
+export const starterDays = (signUpDay: string) => [
+  addDays(signUpDay, -2),
+  addDays(signUpDay, -1),
+  signUpDay,
+]

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { diaryDate, isWeekClosed, weekEnd, weekStart } from './diary-date'
+import { diaryDate, isWeekClosed, weekEnd, weekStart, starterDays } from './diary-date'
 
 // 2026-12-13 is a Sunday; 2026-12-14 is a Monday.
 describe('일기 날짜', () => {
@@ -23,4 +23,8 @@ describe('1주일', () => {
     expect(isWeekClosed('2026-12-07', new Date('2026-12-14T03:59:59+09:00'))).toBe(false)
     expect(isWeekClosed('2026-12-07', new Date('2026-12-14T04:00:00+09:00'))).toBe(true)
   })
+})
+
+test('가입한 날과 그 전 이틀이 첫 돌아보기의 3일이다', () => {
+  expect(starterDays('2026-12-01')).toEqual(['2026-11-29', '2026-11-30', '2026-12-01'])
 })

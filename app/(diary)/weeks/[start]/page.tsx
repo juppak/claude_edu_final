@@ -9,31 +9,33 @@ import { MakeReview } from '@/components/make-review'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { WeekMeme } from '@/components/week-meme'
 import { getDiaries, getWeekRange, requireUser } from '@/lib/diaries'
-import { isWeekClosed, isWeekStart, weekEnd } from '@/lib/diary-date'
 import { formatRange, formatWeekday } from '@/lib/format'
 import type { WeekReview } from '@/lib/week-review/ai'
-import { reviewView } from '@/lib/week-review/view'
+import { findPeriod } from '@/lib/week-review/period'
+import { MIN_REVIEW_DAYS, reviewView } from '@/lib/week-review/view'
 
 export const metadata: Metadata = { title: '돌아보기' }
 
 export default async function WeekPage({ params }: { params: Promise<{ start: string }> }) {
   const { start } = await params
   const { supabase, userId } = await requireUser(`/weeks/${start}`)
-  if (!isWeekStart(start) || !isWeekClosed(start, new Date())) notFound()
+  const found = await findPeriod(supabase, userId, start, new Date())
+  if (!found) notFound()
 
   const [diaries, range, { data: profile }, { data: review }] = await Promise.all([
-    getDiaries(supabase, start, weekEnd(start)),
-    getWeekRange(supabase, start),
+    getDiaries(supabase, found.from, found.to),
+    found.isFirst ? found : getWeekRange(supabase, start),
     supabase.from('profiles').select('ai_consent_at').eq('id', userId).single().throwOnError(),
     supabase
       .from('week_reviews')
       .select('tone, title, summary, moments, has_picture, failure')
-      .eq('week_start', start)
+      .match({ week_start: found.from, is_first: found.isFirst })
       .maybeSingle()
       .throwOnError(),
   ])
   const dayCount = diaries.length
-  if (dayCount === 0) notFound()
+  // The first look back opens once its three days are written, so it has no meme.
+  if (dayCount < (found.isFirst ? MIN_REVIEW_DAYS : 1)) notFound()
 
   const view = reviewView({ dayCount, consented: profile.ai_consent_at !== null, review })
   const period = <p className="text-sm text-muted-foreground">{formatRange(range)}</p>

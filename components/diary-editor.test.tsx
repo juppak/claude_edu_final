@@ -52,3 +52,14 @@ test('저장한 일기는 다시 열면 보이고 고칠 수 있다', () => {
   fireEvent.click(screen.getByRole('button', { name: '고치기' }))
   expect(box()).toHaveValue('카레를 먹었다')
 })
+
+test('지난날을 쓸 때는 그날에 대해 묻고 그 날짜로 저장한다', async () => {
+  saveDiary.mockResolvedValue({})
+  render(<DiaryEditor date="2026-12-15" saved={null} isPastDay />)
+  fireEvent.click(screen.getByRole('button', { name: '쓸 말이 없어요' }))
+  expect(screen.getByRole('status')).toHaveTextContent('그날 뭐 먹었어요?')
+
+  fireEvent.change(screen.getByRole('textbox', { name: '12월 15일 화요일 일기' }), { target: { value: '라면' } })
+  fireEvent.click(screen.getByRole('button', { name: '저장하기' }))
+  await waitFor(() => expect(saveDiary).toHaveBeenCalledWith('라면', { date: '2026-12-15', isEditing: false }))
+})

@@ -1,29 +1,31 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { isWeekClosed, isWeekStart, weekEnd } from '@/lib/diary-date'
-
 import { AiError, drawWeekImage, writeWeekReview } from './ai'
+import { findPeriod } from './period'
 import { MIN_REVIEW_DAYS } from './view'
 
 export const PICTURE_BUCKET = 'week-pictures'
-export const picturePath = (userId: string, start: string) => `${userId}/${start}.jpg`
+export const picturePath = (userId: string, key: string) => `${userId}/${key}.jpg`
 
 // Longer than both AI timeouts together, so only an abandoned claim expires.
 const CLAIM_MS = 4 * 60 * 1000
 const UNIQUE_VIOLATION = '23505'
+// Raised by the database when the user has no AI attempts left today.
+const ATTEMPT_LIMIT = 'PT429'
 const COLUMNS = 'tone, scene, has_picture'
 
 /**
- * Makes whatever the week's review still lacks. One request at a time holds the
- * claim on a week, and it saves only while it still holds that claim.
+ * Makes whatever the period's review still lacks. One request at a time holds the
+ * claim on a review, and it saves only while it still holds that claim.
  */
 export async function makeWeekReview(
   supabase: SupabaseClient,
   userId: string,
-  start: string,
+  key: string,
   now: Date
-): Promise<'done' | 'busy' | 'unavailable'> {
-  if (!isWeekStart(start) || !isWeekClosed(start, now)) return 'unavailable'
+): Promise<'done' | 'busy' | 'limited' | 'unavailable'> {
+  const period = await findPeriod(supabase, userId, key, now)
+  if (!period) return 'unavailable'
 
   const hasConsent = async () =>
     (await supabase.from('profiles').select('ai_consent_at').eq('id', userId).single().throwOnError())
@@ -34,20 +36,21 @@ export async function makeWeekReview(
     supabase
       .from('diaries')
       .select('date:entry_date, content')
-      .gte('entry_date', start)
-      .lte('entry_date', weekEnd(start))
+      .gte('entry_date', period.from)
+      .lte('entry_date', period.to)
       .order('entry_date')
       .throwOnError(),
   ])
   if (!consented || entries.length < MIN_REVIEW_DAYS) return 'unavailable'
 
   const reviews = () => supabase.from('week_reviews')
+  const row = { week_start: period.from, is_first: period.isFirst }
   const claim = now.toISOString()
   const save = async (values: Record<string, unknown>) =>
     (
       await reviews()
         .update(values)
-        .eq('week_start', start)
+        .match(row)
         .eq('claimed_at', claim)
         .select(COLUMNS)
         .maybeSingle()
@@ -55,24 +58,28 @@ export async function makeWeekReview(
     ).data
 
   let review
-  const { error } = await reviews().insert({ week_start: start, claimed_at: claim })
+  const { error } = await reviews().insert({ ...row, claimed_at: claim })
   if (!error) {
     review = await save({ failure: null })
   } else if (error.code === UNIQUE_VIOLATION) {
     const expired = new Date(now.getTime() - CLAIM_MS).toISOString()
-    ;({ data: review } = await reviews()
+    const reclaimed = await reviews()
       .update({ claimed_at: claim, failure: null })
-      .eq('week_start', start)
+      .match(row)
       .eq('has_picture', false)
       .or(`claimed_at.is.null,claimed_at.lt.${expired}`)
       .select(COLUMNS)
       .maybeSingle()
-      .throwOnError())
+    if (reclaimed.error?.code === ATTEMPT_LIMIT) return 'limited'
+    if (reclaimed.error) throw reclaimed.error
+    review = reclaimed.data
+  } else if (error.code === ATTEMPT_LIMIT) {
+    return 'limited'
   } else {
     throw error
   }
   if (!review) {
-    const { data } = await reviews().select('has_picture').eq('week_start', start).single().throwOnError()
+    const { data } = await reviews().select('has_picture').match(row).single().throwOnError()
     return data.has_picture ? 'done' : 'busy'
   }
 
@@ -89,7 +96,7 @@ export async function makeWeekReview(
       const picture = await drawWeekImage(review.scene)
       const { error } = await supabase.storage
         .from(PICTURE_BUCKET)
-        .upload(picturePath(userId, start), picture, { contentType: 'image/jpeg', upsert: true })
+        .upload(picturePath(userId, key), picture, { contentType: 'image/jpeg', upsert: true })
       if (error) throw error
     }
     await save({ has_picture: hasPicture, claimed_at: null })

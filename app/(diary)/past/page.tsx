@@ -5,13 +5,18 @@ import { LinkButton } from '@/components/link-button'
 import { getDiaries, requireUser } from '@/lib/diaries'
 import { isWeekClosed, weekEnd, weekStart } from '@/lib/diary-date'
 import { formatRange } from '@/lib/format'
+import { FIRST_REVIEW, getStarterDays } from '@/lib/week-review/period'
 
 export const metadata: Metadata = { title: '지난 일기' }
 
 export default async function PastPage() {
-  const { supabase } = await requireUser('/past')
-  const diaries = await getDiaries(supabase)
+  const { supabase, userId } = await requireUser('/past')
+  const [diaries, starterDays] = await Promise.all([
+    getDiaries(supabase),
+    getStarterDays(supabase, userId),
+  ])
   const now = new Date()
+  const hasFirstReview = starterDays.every((day) => diaries.some((diary) => diary.entry_date === day))
   const weeks = [...Map.groupBy(diaries, (diary) => weekStart(diary.entry_date))]
     // The first week starts on the day of the first diary.
     .map(([start, entries], index) => ({ start, entries, from: index === 0 ? entries[0].entry_date : start }))
@@ -45,6 +50,11 @@ export default async function PastPage() {
           <DiaryList diaries={entries} />
         </section>
       ))}
+      {hasFirstReview && (
+        <LinkButton href={`/weeks/${FIRST_REVIEW}`} variant="outline">
+          첫 돌아보기 다시 보기
+        </LinkButton>
+      )}
     </>
   )
 }
