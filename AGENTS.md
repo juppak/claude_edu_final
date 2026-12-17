@@ -25,3 +25,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 실행 중인 앱의 런타임 검증은 `next-dev-loop` 스킬(`/_next/mcp` + `agent-browser`)로 한다. 브라우저 확인을 요구하는 다른 스킬(`implement`, `build-prototype` 등)도 같은 도구를 쓴다.
 - `agent-browser`를 세션에서 처음 쓰기 전에 `agent-browser skills get core`를 실행해 설치된 버전의 사용법을 읽고 따른다.
 - Playwright(`e2e/*.spec.ts`, `bun run test:e2e`)는 반복 실행할 E2E 테스트 코드 전용이다. 런타임 검증을 Playwright 스크립트로 대신하지 않는다.
+
+# Cloudflare Workers AI
+
+Workers AI를 쓰는 코드를 작성하거나 모델을 고르기 전에 공식 문서 목록 `https://developers.cloudflare.com/workers-ai/llms.txt`를 조회하고, 필요한 문서를 그때 읽는다. 모델 목록, 무료 한도, 요청 형식은 바뀔 수 있으므로 기억이나 저장된 사본에 의존하지 않는다. 이 앱은 Cloudflare에 배포하지 않고 서버에서 REST API로 호출하므로, Workers binding 예제는 그대로 쓰지 않는다.
+
+# AI 평가
+
+AI 결과를 평가하는 사례와 실행 코드는 `evals/`에 둔다. 돌아보기의 프롬프트나 모델을 바꾸면 `bun evals/weekly-review/run.ts test 2`를 실행해 `docs/specs/weekly-diary-loop/spec.md`의 품질 목표와 비교한다.

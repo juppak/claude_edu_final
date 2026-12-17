@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ko">
+<!--
+  prototype shell: the review chrome every prototype starts from.
+
+  Keep this comment in the prototype you grow from here: it is the contract,
+  and later turns work from that file rather than from this one.
+
+  Contract (extend product screens; keep the review shell):
+  - Product:  .sh-stage contains only end-user product UI. Keep review notes,
+               rationale, instructions, and approval controls in conversation.
+  - Screens:  <section data-screen="slug" data-title="Label"> inside .sh-stage.
+               The selector, arrow keys, and #hash routing build themselves.
+               Use one option per product destination or distinct surface,
+               named by its product role. Keep baselines, variants, comparison
+               labels, steps, indexes, and progress out of names and states.
+               Links may use href="#slug".
+  - States:   "Default" is automatic. A screen declares only representative
+               presets in data-states="Empty,Error". Use natural, screen-specific
+               names. Reserve presets for important multi-step results, forced
+               data or errors, or materially different structure; keep one-click
+               and transient states as interactions. Use data-when="Empty" on
+               preset-only elements. Call prototypeShell.setState("Name") on
+               entry and setState("Default") on exit, including when repeated
+               actions cross a preset condition.
+  - Viewport: "vp (m)" cycles full / 390 / 768. The 390 preset is a
+               fixed-height, internally scrolling phone frame. Start a
+               mobile-first prototype by adding class="sh-vp-390" to <body>
+               (or a bootstrap classList.add before the chrome script runs).
+  - Pinning:  keep in-frame bars (tab bars, CTAs) inside the phone with
+               position: sticky; position: fixed pins to the browser window.
+  - Tokens:   replace the project-tokens block with project tokens copied
+               verbatim. Map differing names to --background, --foreground, and
+               --font afterwards; replace network fonts with a system stack and
+               note that substitution. Without a design system, keep this
+               palette as the finished style. When the project ships dark
+               tokens, copy them under .sh-theme-dark, which the shell sets
+               on both the root element and body, so :root.sh-theme-dark and
+               body.sh-theme-dark work too. A .dark class or a
+               prefers-color-scheme media query copied verbatim would follow
+               the reviewer's system instead of the toggle.
+  - Theme:    the light / dark switch (t) changes the product surface only.
+               It appears only when a .sh-theme-dark rule declares dark tokens,
+               so a prototype without them carries no theme control. Prototypes
+               always load light; the review bar keeps its own dark styling in
+               both themes so it still reads as chrome.
+  - Placeholders: .wf-pic stands in for pictures the prototype has no real
+               files for. Use real text everywhere text belongs.
+
+  - Chrome:   Keep exactly the screen selector, selected-screen state selector,
+               viewport cycle, and theme toggle.
+
+  Self-contained by design: no build, no framework, no network.
+-->
+<meta charset="utf-8">
+<title>하루 세 줄 시안</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* ── project tokens: the project's own, or this minimal set as-is ── */
+:root {
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.527 0.154 150.069);
+  --primary-foreground: oklch(0.982 0.018 155.826);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.785 0.115 274.713);
+  --chart-2: oklch(0.585 0.233 277.117);
+  --chart-3: oklch(0.511 0.262 276.966);
+  --chart-4: oklch(0.457 0.24 277.023);
+  --chart-5: oklch(0.398 0.195 277.366);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.627 0.194 149.214);
+  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --font: system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-heading: var(--font);
+}
+.sh-theme-dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.448 0.119 151.328);
+  --primary-foreground: oklch(0.982 0.018 155.826);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.785 0.115 274.713);
+  --chart-2: oklch(0.585 0.233 277.117);
+  --chart-3: oklch(0.511 0.262 276.966);
+  --chart-4: oklch(0.457 0.24 277.023);
+  --chart-5: oklch(0.398 0.195 277.366);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.723 0.219 149.579);
+  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+  /* ── review chrome (sh-*): keep; extend product styles elsewhere ── */
+  * { box-sizing: border-box }
+  body {
+    margin: 0; padding: 0 0 40px;
+    background: var(--background, #f6f6f6); color: var(--foreground, #3a3a3a);
+    font-family: var(--font, system-ui, sans-serif);
+  }
+  .sh-bar {
+    position: sticky; top: 0; z-index: 999;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 8px 12px; background: #191a1c; color: #d7d7d7;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .sh-bar b, .sh-control-label { color: #8a8f98; font-weight: 500 }
+  .sh-control { display: inline-flex; gap: 5px; align-items: center }
+  .sh-bar button {
+    border: 1px solid #3a3d42; background: none; color: inherit;
+    font: inherit; padding: 2px 9px; border-radius: 99px; cursor: pointer;
+  }
+  .sh-bar select {
+    width: 170px; border: 1px solid #3a3d42; background: #232428; color: inherit;
+    font: inherit; padding: 3px 28px 3px 9px; border-radius: 7px; cursor: pointer;
+    color-scheme: dark;
+  }
+  #sh-screen { width: 190px }
+  .sh-bar button.on { background: #d7d7d7; color: #191a1c; border-color: #d7d7d7 }
+  .sh-theme { display: inline-flex; border: 1px solid #3a3d42; border-radius: 99px; overflow: hidden }
+  .sh-theme button { border: 0; border-radius: 0; padding: 2px 10px }
+  .sh-spacer { flex: 1 }
+  .sh-stage { max-width: 960px; margin: 0 auto; padding: 12px 16px 0 }
+  [hidden] { display: none !important }
+
+  /* viewport presets */
+  .sh-vp-390 .sh-stage {
+    max-width: 390px; background: var(--background, #f6f6f6);
+    border: 10px solid #191a1c; border-radius: 28px;
+    padding: 16px 12px; height: min(844px, calc(100dvh - 52px));
+    overflow-y: auto; margin-top: 12px;
+  }
+  .sh-vp-768 .sh-stage {
+    max-width: 768px; border: 1px solid #c4c4c4; border-radius: 12px;
+    padding: 16px; margin-top: 12px;
+  }
+
+  /* placeholders */
+  .wf-pic  { border-radius: 4px; background:
+             repeating-linear-gradient(45deg, #e9e9e9, #e9e9e9 6px, #f2f2f2 6px, #f2f2f2 12px) }
+  .sh-theme-dark .wf-pic { background: repeating-linear-gradient(45deg,
+             color-mix(in srgb, var(--foreground) 16%, transparent) 0 6px,
+             color-mix(in srgb, var(--foreground) 8%, transparent) 6px 12px) }
+  /* ── product styles ── */
+  .scr { display:flex; flex-direction:column; gap:20px; min-height:100%; font-size:15px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere }
+  body:not(.sh-vp-390) .scr { min-height:calc(100dvh - 110px); max-width:480px; margin:0 auto }
+  .scr h1,.scr h2,.scr h3,.scr p,.scr ul { margin:0 }
+  .scr h1 { font-family:var(--font-heading); font-size:22px; line-height:1.35; font-weight:600; letter-spacing:-.01em }
+  .scr h2 { font-family:var(--font-heading); font-size:16px; font-weight:600 }
+  .mut { color:var(--muted-foreground); font-size:14px }
+  .stack { display:flex; flex-direction:column; gap:12px }
+  .tight { display:flex; flex-direction:column; gap:4px }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  .card { background:var(--card); color:var(--card-foreground); border-radius:24px; padding:20px; box-shadow:0 1px 3px rgb(0 0 0/.08); border:1px solid color-mix(in oklch,var(--foreground) 7%,transparent) }
+  .btn { min-height:44px; padding:8px 18px; border-radius:18px; border:1px solid transparent; font:500 15px/1.3 var(--font); color:inherit; background:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px }
+  .btn:focus-visible,.field:focus-visible,.tabs button:focus-visible { outline:3px solid color-mix(in oklch,var(--ring) 45%,transparent); outline-offset:1px }
+  .btn.pri { background:var(--primary); color:var(--primary-foreground) }
+  .btn.out { border-color:var(--border); background:var(--background) }
+  .btn.gho { color:var(--muted-foreground) }
+  .btn:disabled { opacity:.5; cursor:default }
+  .wide { width:100% }
+  .field { width:100%; border:1px solid transparent; border-radius:18px; background:color-mix(in oklch,var(--input) 50%,transparent); color:inherit; font:400 16px/1.7 var(--font); padding:10px 14px }
+  .sh-theme-dark .field { background:color-mix(in oklch,var(--foreground) 9%,transparent) }
+  textarea.field { min-height:170px; resize:none; padding:16px; display:block }
+  .field::placeholder { color:var(--muted-foreground) }
+  label.l { font-weight:500; font-size:14px; display:grid; gap:6px }
+  .check { display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start; cursor:pointer }
+  .check input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--primary) }
+  .ask { background:var(--secondary); color:var(--secondary-foreground); border-radius:18px; padding:14px 16px }
+  .ask b { font-weight:600 }
+  .diary { white-space:pre-line }
+  .entry { padding:14px 0; border-top:1px solid var(--border) }
+  .entry:first-child { border-top:0; padding-top:0 }
+  .pic { display:block; width:100%; aspect-ratio:1; border-radius:24px; overflow:hidden }
+  .pic svg { display:block; width:100%; height:100% }
+  .meme { position:relative }
+  .meme strong { position:absolute; left:20px; right:20px; top:22px; text-align:center; color:#3b2b1c; font:700 22px/1.4 var(--font) }
+  .mom { list-style:none; padding:0; display:grid; gap:10px }
+  .mom li { display:grid; grid-template-columns:24px 1fr; gap:8px }
+  .mom li span { color:var(--muted-foreground); font-size:14px; line-height:1.7 }
+  .spin { width:100%; aspect-ratio:1; border-radius:24px; background:var(--muted); display:grid; place-items:center; animation:pu 1.8s ease-in-out infinite }
+  @keyframes pu { 50% { opacity:.6 } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none } }
+  .tabs { position:sticky; bottom:0; margin-top:auto; background:var(--background); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr) }
+  .sh-vp-390 .tabs { bottom:-16px; margin:auto -12px -16px }
+  .tabs button { min-height:54px; border:0; background:none; color:var(--muted-foreground); font:500 14px var(--font); cursor:pointer }
+  .tabs button[aria-current] { color:var(--foreground); font-weight:700 }
+  .sw { width:46px; height:28px; border:0; border-radius:99px; background:var(--muted-foreground); padding:3px; cursor:pointer; flex:none }
+  .sw i { display:block; width:22px; height:22px; border-radius:50%; background:#fff; transition:translate .15s }
+  .sw[aria-checked=true] { background:var(--primary) } .sw[aria-checked=true] i { translate:18px }
+</style>
+
+
+<body class="sh-vp-390">
+<header class="sh-bar">
+  <b>proto</b>
+  <label class="sh-control"><span class="sh-control-label">screen</span><select id="sh-screen"></select></label>
+  <span class="sh-spacer"></span>
+  <label class="sh-control"><span class="sh-control-label">state</span><select id="sh-state"></select></label>
+  <button id="sh-vp">vp: full (m)</button>
+  <div class="sh-theme" id="sh-theme" role="group" aria-label="theme (t)" hidden>
+    <button data-theme="light">light</button><button data-theme="dark">dark</button>
+  </div>
+</header>
+
+<main class="sh-stage">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="head" viewBox="0 0 120 110">
+      <path d="M18 48 L22 6 L52 26Z M102 48 L98 6 L68 26Z" fill="#e8a35c"/><path d="M26 36 L28 17 L42 27Z M94 36 L92 17 L78 27Z" fill="#f6cfae"/>
+      <ellipse cx="60" cy="62" rx="50" ry="43" fill="#efb06c"/><path d="M52 20q8 14 0 22M60 19v20M68 20q-8 14 0 22" stroke="#cf8440" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="60" cy="78" rx="23" ry="16" fill="#fff3e2"/><path d="M55 70h10l-5 6z" fill="#b9614a"/><path d="M60 76q-6 9-13 4M60 76q6 9 13 4" stroke="#6b4427" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="26" cy="74" r="7" fill="#f08f73" opacity=".5"/><circle cx="94" cy="74" r="7" fill="#f08f73" opacity=".5"/>
+    </symbol>
+  </defs></svg>
+
+  <section class="scr" data-screen="signup" data-title="가입">
+    <div class="tight" style="padding-top:12px"><h1>하루 세 줄</h1><p class="mut">자기 전에 짧게 남기면, 한 주를 그림으로 돌려드려요.</p></div>
+    <form class="card stack" id="signup" data-component="Card">
+      <label class="l">이메일<input class="field" data-component="Input" type="email" value="haru@example.com" required></label>
+      <label class="l">비밀번호<input class="field" data-component="Input" type="password" value="dummy-text" required></label>
+      <label class="l">비밀번호 확인<input class="field" data-component="Input" type="password" value="dummy-text" required></label>
+      <label class="check" data-component="Checkbox"><input type="checkbox" id="agree"><span><b style="font-weight:600">[선택] 주간 요약과 그림 받기</b><br><span class="mut">매주 일기 내용을 AI 서비스(Cloudflare)로 보내 만들어요. 보낸 내용은 AI 학습에 쓰이지 않아요. 동의하지 않아도 일기를 쓸 수 있고, 설정에서 바꿀 수 있어요.</span></span></label>
+      <button class="btn pri wide" data-component="Button">가입하고 시작하기</button>
+    </form>
+  </section>
+
+  <section class="scr" data-screen="today" data-title="오늘 일기" data-states="저장됨">
+    <div class="tight"><p class="mut">12월 17일 목요일</p><h1 data-when="Default">오늘 하루는 어땠나요?</h1><h1 data-when="저장됨">오늘도 남겼어요. 잘 자요.</h1></div>
+    <div class="stack" data-when="Default">
+      <div class="ask" id="ask" hidden aria-live="polite"><b id="q"></b></div>
+      <textarea class="field" id="text" data-component="Textarea" aria-label="오늘 일기" placeholder="3–5줄이면 충분해요. 한 줄도 괜찮아요."></textarea>
+      <button class="btn out wide" id="stuck" data-component="Button">쓸 말이 없어요</button>
+      <button class="btn pri wide" id="save" data-component="Button" disabled>저장하기</button>
+    </div>
+    <div class="card stack" data-when="저장됨" data-component="Card">
+      <p class="diary" id="saved">점심은 김치볶음밥. 오후 내내 회의였다.
+퇴근하고 강의 하나를 들었다.
+별일 없었지만 나쁘지 않은 하루.</p>
+      <button class="btn gho" id="edit" style="align-self:flex-start;padding-left:0" data-component="Button">고치기</button>
+    </div>
+    <div class="card row" data-component="Card"><div class="tight"><h2>지난주 돌아보기</h2><p class="mut">12월 7일–13일, 4일을 남겼어요</p></div><button class="btn out" data-open data-component="Button">열기</button></div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <section class="scr" data-screen="review" data-title="지난주 돌아보기" data-states="만드는 중,힘든 주,3일 미만,AI 미동의,그림 실패,전체 실패">
+    <div data-when="만드는 중" class="stack"><p class="mut">12월 7일–13일</p><div class="spin"><svg width="130" height="120"><use href="#head"/><path d="M34 65q8 7 16 0M80 65q8 7 16 0" stroke="#4a2d18" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div><h1 role="status">지난주 일기를 다시 읽고 있어요</h1><p class="mut">다 만들면 저장해 둘게요. 다음부터는 바로 볼 수 있어요.</p></div>
+
+    <div class="pic" data-when="Default" role="img" aria-label="비 오는 창가 책상에서 강의를 듣는 고양이와 김치찌개"><svg viewBox="0 0 360 360">
+      <rect width="360" height="360" fill="#f2dcbc"/><rect x="36" y="34" width="180" height="150" rx="8" fill="#fff8ea"/><rect x="46" y="44" width="160" height="130" fill="#8fb0bd"/><path d="M46 150q30-30 60-8t55-14q25-12 45 6v40H46z" fill="#6d949d"/><path d="M62 58l-6 18M92 80l-6 18M118 54l-6 18M148 84l-6 18M178 58l-6 18M190 104l-6 18M72 112l-6 18M128 112l-6 18" stroke="#e5f1f2" stroke-width="3" stroke-linecap="round"/><path d="M126 44v130M46 109h160" stroke="#fff8ea" stroke-width="8"/>
+      <circle cx="296" cy="116" r="74" fill="#ffe9a8" opacity=".55"/><path d="M268 110l16-42h26l16 42z" fill="#d97b4f"/><path d="M297 110v158" stroke="#76503a" stroke-width="6"/>
+      <ellipse cx="172" cy="270" rx="62" ry="72" fill="#efb06c"/><svg x="97" y="128" width="150" height="138"><use href="#head"/></svg><path d="M137 203q9-9 18 0M189 203q9-9 18 0" stroke="#4a2d18" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect y="272" width="360" height="88" fill="#a66b45"/><rect y="272" width="360" height="9" fill="#bd7f56"/>
+      <path d="M116 228h112l10 64H106z" fill="#5f6770"/><circle cx="172" cy="258" r="7" fill="#a6b0b8"/><rect x="96" y="290" width="152" height="9" rx="4" fill="#424950"/>
+      <path d="M266 278h74q-3 40-24 40h-26q-21 0-24-40z" fill="#38332f"/><ellipse cx="303" cy="278" rx="37" ry="11" fill="#cf4b31"/><path d="M286 276h14v6h-14zM308 272h12v7h-12z" fill="#fff0d6"/><path d="M290 258q-8-10 0-20t0-20M314 258q-8-10 0-20t0-20" stroke="#fff" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/><path d="M30 300l48-8 8 36-48 8z" fill="#fff8ea"/><path d="M42 307l30-5M44 316l30-5" stroke="#b7a68c" stroke-width="3"/>
+    </svg></div>
+    <div class="pic" data-when="힘든 주" role="img" aria-label="달이 뜬 밤, 담요를 두르고 쉬는 고양이"><svg viewBox="0 0 360 360">
+      <rect width="360" height="360" fill="#39445f"/><rect x="42" y="36" width="130" height="120" rx="60" fill="#202b47"/><circle cx="120" cy="82" r="22" fill="#f7e3a3"/><circle cx="111" cy="77" r="20" fill="#202b47"/><circle cx="76" cy="76" r="2.5" fill="#fff"/><circle cx="84" cy="120" r="2" fill="#fff"/><circle cx="142" cy="122" r="2.5" fill="#fff"/>
+      <circle cx="296" cy="168" r="78" fill="#ffd98a" opacity=".25"/><path d="M270 172l15-38h24l15 38z" fill="#f0b765"/><path d="M297 172v84" stroke="#92704f" stroke-width="6"/><rect x="250" y="252" width="94" height="108" fill="#76533f"/><rect x="262" y="226" width="26" height="28" rx="5" fill="#e7ded0"/><path d="M270 218q-5-8 0-15" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+      <rect y="298" width="250" height="62" fill="#e6d9c5"/><path d="M34 318q-6-128 100-134 108 4 102 134z" fill="#9d6f86"/><svg x="66" y="152" width="138" height="126"><use href="#head"/></svg><path d="M104 220q8 7 16 0M150 220q8 7 16 0" stroke="#4a2d18" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M34 318q12-64 68-64 32 24 64 0 58 2 70 64z" fill="#b5859b"/><path d="M134 268q-6 26 0 50" stroke="#9d6f86" stroke-width="4" fill="none"/>
+    </svg></div>
+
+    <div data-when="그림 실패" class="card stack" style="text-align:center;padding:36px 20px" data-component="Card"><h2>그림은 아직 완성하지 못했어요</h2><p class="mut">요약은 먼저 읽을 수 있어요.</p><button class="btn out" data-retry data-component="Button">그림 다시 만들기</button></div>
+
+    <div class="stack" data-when="Default,그림 실패"><p class="mut">12월 7일–13일</p><h1>졸려도 끝까지 들은 한 주</h1><p>회의가 많고 비까지 온 한 주였어요. 그 사이에도 퇴근 후 강의를 이어 갔고, 쉬고 싶은 날에는 푹 쉬었어요. 비슷해 보인 날들이 조금씩 앞으로 움직이고 있었네요.</p></div>
+    <div class="card stack" data-when="Default,그림 실패" data-component="Card"><h2>다시 보는 순간</h2><ul class="mom"><li><span>월</span>집에 와서 강의 첫 장을 들었어요</li><li><span>수</span>졸렸지만 강의 두 개를 끝까지 봤어요</li><li><span>일</span>엄마와 통화하고 강의를 하나 더 들었어요</li></ul></div>
+
+    <div class="stack" data-when="힘든 주"><p class="mut">12월 7일–13일</p><h1>많이 지쳤던 한 주였네요</h1><p>야근이 이어졌고, 아무것도 하기 싫다고 적은 날도 있었어요. 그런 날에도 짧게나마 하루를 남겼어요. 이번 주는 잘 버틴 것만으로도 충분해요.</p></div>
+    <div class="ask tight" data-when="힘든 주"><h2>내일은 10분만 걸어 볼까요?</h2><p>멀리 가지 않아도 괜찮아요. 집 앞 한 바퀴면 충분해요.</p></div>
+
+    <div class="stack" data-when="3일 미만"><p class="mut">12월 7일–13일</p><div class="pic meme" role="img" aria-label="이불 속에서 연필만 내민 고양이. 이번 주 2일 출석, 침대도 인정했습니다"><svg viewBox="0 0 360 360"><rect width="360" height="360" fill="#f8d978"/><rect y="292" width="360" height="68" fill="#efe4cf"/><svg x="112" y="138" width="136" height="125"><use href="#head"/></svg><circle cx="156" cy="206" r="7" fill="#3b2415"/><circle cx="204" cy="206" r="7" fill="#3b2415"/><circle cx="158" cy="203" r="2.5" fill="#fff"/><circle cx="206" cy="203" r="2.5" fill="#fff"/><path d="M36 326q10-112 92-104 54 12 104 0 84-8 92 104z" fill="#6e9b8a"/><path d="M70 250q30 30 18 76M290 250q-30 30-18 76" stroke="#5a8575" stroke-width="5" fill="none"/><path d="M280 246l28-72 13 5-28 72z" fill="#d6573f"/><path d="M308 174l11-17 2 22z" fill="#f7e2c2"/><ellipse cx="288" cy="242" rx="24" ry="19" fill="#efb06c"/></svg><strong>이번 주 2일 출석.<br>침대도 인정했습니다.</strong></div><h1>2일을 남겼어요</h1><p>이번 주에 3일만 남겨 보세요. 한 주를 그림으로 돌려드릴게요.</p></div>
+
+    <div class="stack" data-when="AI 미동의"><p class="mut">12월 7일–13일</p><h1>4일을 남긴 한 주</h1><div class="card stack" data-component="Card"><h2>요약과 그림으로도 볼까요?</h2><p class="mut">일기 내용을 AI 서비스(Cloudflare)로 보내 만들어요. 보낸 내용은 AI 학습에 쓰이지 않아요.</p><button class="btn pri" id="agreeNow" data-component="Button">동의하고 만들기</button></div></div>
+    <div class="stack" data-when="전체 실패"><p class="mut">12월 7일–13일</p><h1>지금은 만들지 못했어요</h1><p>일기는 그대로 있어요. 조금 뒤에 다시 시도해 주세요. 오늘 만들 수 있는 양이 다 찼다면 내일 오전 9시 이후에 만들 수 있어요.</p><button class="btn pri" data-retry data-component="Button">다시 시도하기</button></div>
+
+    <div class="stack" data-when="Default,힘든 주,3일 미만,AI 미동의,그림 실패,전체 실패"><button class="btn out wide" data-go="today" data-component="Button">오늘 일기 쓰러 가기</button></div>
+    <div class="card" data-when="AI 미동의,전체 실패" data-entries data-component="Card"></div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <section class="scr" data-screen="past" data-title="지난 일기" data-states="일기 없음">
+    <h1>지난 일기</h1>
+    <div class="stack" data-when="Default"><div class="row"><h2>12월 7일–13일</h2><button class="btn out" data-open data-component="Button">돌아보기</button></div><div class="card" data-entries data-component="Card"></div></div>
+    <div class="stack" data-when="일기 없음" style="text-align:center;padding:48px 0"><p>아직 남긴 일기가 없어요.<br>오늘 먹은 것부터 적어 볼까요?</p><button class="btn pri" data-go="today" style="align-self:center" data-component="Button">첫 일기 쓰기</button></div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <section class="scr" data-screen="settings" data-title="설정">
+    <h1>설정</h1>
+    <div class="card tight" data-component="Card"><h2>계정</h2><p class="mut">haru@example.com</p></div>
+    <div class="card row" data-component="Card" style="align-items:flex-start"><div class="tight"><h2 id="ail">주간 요약과 그림 받기</h2><p class="mut">일기 내용을 AI 서비스(Cloudflare)로 보내요. 꺼도 이미 만든 요약과 그림은 남아 있어요.</p></div><button class="sw" role="switch" aria-labelledby="ail" aria-checked="false" id="sw" data-component="Switch"><i></i></button></div>
+    <button class="btn gho" data-go="signup" style="align-self:flex-start" data-component="Button">로그아웃</button>
+    <nav class="tabs"></nav>
+  </section>
+</main>
+
+<script>
+  const stage = document.querySelector('.sh-stage');
+  const screens = [...stage.querySelectorAll('[data-screen]')];
+  const screenSelect = document.getElementById('sh-screen');
+  const stateSelect = document.getElementById('sh-state');
+  const vpBtn = document.getElementById('sh-vp');
+  const themeCtl = document.getElementById('sh-theme');
+  const themeBtns = [...themeCtl.querySelectorAll('button')];
+  let current = null;
+  let currentStates = [];
+
+  screens.forEach(s => {
+    const option = document.createElement('option');
+    option.textContent = s.dataset.title || s.dataset.screen;
+    option.value = s.dataset.screen;
+    screenSelect.append(option);
+  });
+  screenSelect.onchange = () => show(screenSelect.value);
+
+  function show(slug) {
+    current = screens.find(s => s.dataset.screen === slug) || screens[0];
+    screens.forEach(s => s.hidden = s !== current);
+    screenSelect.value = current.dataset.screen;
+    history.replaceState(null, '', '#' + current.dataset.screen);
+    buildStates();
+  }
+
+  function buildStates() {
+    const declared = (current.dataset.states || '').split(',').map(x => x.trim()).filter(Boolean);
+    currentStates = ['Default', ...declared.filter(name => name !== 'Default')];
+    stateSelect.innerHTML = '';
+    currentStates.forEach(name => {
+      const option = document.createElement('option');
+      option.textContent = name;
+      option.value = name;
+      stateSelect.append(option);
+    });
+    applyState('Default');
+  }
+
+  function applyState(name) {
+    const active = currentStates.includes(name) ? name : 'Default';
+    current.querySelectorAll('[data-when]').forEach(el => {
+      el.hidden = !el.dataset.when.split(',').map(x => x.trim()).includes(active);
+    });
+    stateSelect.value = active;
+  }
+  stateSelect.onchange = () => applyState(stateSelect.value);
+
+  window.prototypeShell = {
+    showScreen: show,
+    setState: applyState,
+    getScreen: () => current?.dataset.screen,
+    getState: () => stateSelect.value
+  };
+
+  const VPS = ['full', '390', '768'];
+  let vp = VPS.find(v => document.body.classList.contains('sh-vp-' + v)) || 'full';
+  function applyVp() {
+    VPS.forEach(v => document.body.classList.toggle('sh-vp-' + v, v === vp && v !== 'full'));
+    vpBtn.textContent = 'vp: ' + vp + ' (m)';
+    vpBtn.classList.toggle('on', vp !== 'full');
+  }
+  vpBtn.onclick = () => { vp = VPS[(VPS.indexOf(vp) + 1) % VPS.length]; applyVp(); };
+  applyVp();
+
+  const hasDark = [...document.styleSheets].some(sheet => {
+    try {
+      return [...sheet.cssRules].some(rule => (rule.selectorText || '')
+        .split(',').some(part => /\.sh-theme-dark$/.test(part.trim())));
+    } catch { return false }
+  });
+  let dark = false;
+  function applyTheme() {
+    document.documentElement.classList.toggle('sh-theme-dark', dark);
+    document.body.classList.toggle('sh-theme-dark', dark);
+    themeBtns.forEach(b => b.classList.toggle('on', (b.dataset.theme === 'dark') === dark));
+  }
+  themeCtl.hidden = !hasDark;
+  themeBtns.forEach(b => b.onclick = () => { dark = b.dataset.theme === 'dark'; applyTheme(); });
+  applyTheme();
+
+  addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const i = screens.indexOf(current);
+    if (e.key === 'ArrowRight') show(screens[(i + 1) % screens.length].dataset.screen);
+    if (e.key === 'ArrowLeft') show(screens[(i - 1 + screens.length) % screens.length].dataset.screen);
+    if (e.key === 'm') vpBtn.click();
+    if (e.key === 't' && !themeCtl.hidden) { dark = !dark; applyTheme(); }
+  });
+
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], P = window.prototypeShell;
+  let agreed = false, made = false, saved = false, qi = -1, timer;
+  const Q = ['오늘 뭐 먹었어요?', '오늘 누구와 이야기했나요?', '오늘 5분이라도 한 일이 있다면요?', '지금 침대에 눕기 전, 마지막으로 한 일은요?', '오늘 조금 귀찮았던 일은 뭐였나요?'];
+  const D = [['7일 월요일', '점심은 김치찌개. 회의가 두 개나 있어서 정신이 없었다.\n집에 와서 강의 첫 장을 들었다.'], ['9일 수요일', '퇴근하고 강의 두 개를 들었다.\n졸렸지만 끝까지 봤다. 필기는 반 장.'], ['11일 금요일', '비가 와서 바로 집에 왔다.\n아무것도 안 하고 쉬었다. 그래도 괜찮았다.'], ['13일 일요일', '밀린 빨래를 하고 엄마랑 통화했다.\n저녁에 강의 하나를 더 들었다.']];
+  $$('[data-entries]').forEach(b => b.innerHTML = D.map(([d, t]) => `<div class="entry"><p class="mut">${d}</p><p class="diary">${t}</p></div>`).join(''));
+  const top = () => { $('.sh-stage').scrollTop = 0; scrollTo(0, 0) };
+  function go(s) { clearTimeout(timer); P.showScreen(s); if (s === 'today' && saved) P.setState('저장됨'); top() }
+  function make() { clearTimeout(timer); P.showScreen('review'); P.setState('만드는 중'); top(); timer = setTimeout(() => { if (P.getScreen() === 'review' && P.getState() === '만드는 중') { made = true; P.setState('Default'); top() } }, 2200) }
+  function open() { if (made) return go('review'); if (!agreed) { go('review'); return P.setState('AI 미동의') } make() }
+  function setAgree(v) { agreed = v; $('#agree').checked = v; $('#sw').setAttribute('aria-checked', v) }
+  $$('.tabs').forEach(n => { const s = n.closest('section').dataset.screen; n.innerHTML = [['today', '오늘'], ['past', '지난 일기'], ['settings', '설정']].map(([k, t]) => `<button data-go="${k}"${k === s || (k === 'past' && s === 'review') ? ' aria-current="page"' : ''}>${t}</button>`).join('') });
+  $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  $$('[data-open]').forEach(b => b.onclick = open);
+  $$('[data-retry]').forEach(b => b.onclick = make);
+  $('#signup').onsubmit = e => { e.preventDefault(); setAgree($('#agree').checked); go('today') };
+  $('#agreeNow').onclick = () => { setAgree(true); make() };
+  $('#sw').onclick = () => setAgree(!agreed);
+  $('#text').oninput = () => $('#save').disabled = !$('#text').value.trim();
+  $('#stuck').onclick = () => { qi = (qi + 1) % Q.length; $('#q').textContent = Q[qi]; $('#ask').hidden = false; $('#stuck').textContent = '다른 질문 보기'; $('#text').focus() };
+  $('#save').onclick = () => { $('#saved').textContent = $('#text').value.trim(); saved = true; P.setState('저장됨'); top() };
+  $('#edit').onclick = () => { $('#text').value = $('#saved').textContent; $('#save').disabled = false; saved = false; P.setState('Default'); $('#text').focus() };
+  document.getElementById('sh-state').addEventListener('change', () => clearTimeout(timer));
+})();
+</script>
