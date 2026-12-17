@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "claude_edu_final",
+
+  // Only the settings this app manages are declared here.
+  // `supabase config push` leaves every undeclared hosted setting unchanged.
+  "auth": {
+    "email": {
+      // Sign-up signs the user in right away, without a confirmation email.
+      "enable_confirmations": false
+    }
+  }
+}
