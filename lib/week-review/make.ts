@@ -25,8 +25,12 @@ export async function makeWeekReview(
 ): Promise<'done' | 'busy' | 'unavailable'> {
   if (!isWeekStart(start) || !isWeekClosed(start, now)) return 'unavailable'
 
-  const [{ data: profile }, { data: entries }] = await Promise.all([
-    supabase.from('profiles').select('ai_consent_at').eq('id', userId).single().throwOnError(),
+  const hasConsent = async () =>
+    (await supabase.from('profiles').select('ai_consent_at').eq('id', userId).single().throwOnError())
+      .data.ai_consent_at !== null
+
+  const [consented, { data: entries }] = await Promise.all([
+    hasConsent(),
     supabase
       .from('diaries')
       .select('date:entry_date, content')
@@ -35,7 +39,7 @@ export async function makeWeekReview(
       .order('entry_date')
       .throwOnError(),
   ])
-  if (!profile.ai_consent_at || entries.length < MIN_REVIEW_DAYS) return 'unavailable'
+  if (!consented || entries.length < MIN_REVIEW_DAYS) return 'unavailable'
 
   const reviews = () => supabase.from('week_reviews')
   const claim = now.toISOString()
@@ -79,7 +83,8 @@ export async function makeWeekReview(
       review = await save(tone === 'crisis' ? { tone } : { tone, title, summary, moments, scene })
       if (!review) return 'busy'
     }
-    const hasPicture = review.tone !== 'crisis'
+    // The user may have withdrawn consent while the text was being written.
+    const hasPicture = review.tone !== 'crisis' && (await hasConsent())
     if (hasPicture) {
       const picture = await drawWeekImage(review.scene)
       const { error } = await supabase.storage

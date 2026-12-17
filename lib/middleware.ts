@@ -39,8 +39,9 @@ export async function updateSession(request: NextRequest) {
   const user = data?.claims
 
   // Everything except the auth pages requires a signed-in user. This is an
-  // optimistic check; each page verifies the user again on the server.
-  if (!user && !request.nextUrl.pathname.startsWith('/auth/')) {
+  // optimistic check; each page verifies the user again on the server. Only page
+  // reads redirect, so an action can still explain that the session ended.
+  if (!user && request.method === 'GET' && !request.nextUrl.pathname.startsWith('/auth/')) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     url.search = ''
