@@ -6,6 +6,7 @@ import { AiConsentButton } from '@/components/ai-consent'
 import { DiaryList } from '@/components/diary-list'
 import { LinkButton } from '@/components/link-button'
 import { MakeReview } from '@/components/make-review'
+import { SaveReview } from '@/components/save-review'
 import { MildSupport, SevereSupport } from '@/components/support'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { WeekMeme } from '@/components/week-meme'
@@ -168,6 +169,15 @@ export default async function WeekPage({ params }: { params: Promise<{ start: st
               </ul>
             </CardContent>
           </Card>
+          {view === 'result' && (
+            <SaveReview
+              picture={`/weeks/${start}/picture`}
+              period={formatRange(range)}
+              title={review.title ?? ''}
+              summary={review.summary ?? ''}
+              fileName={`하루-세-줄-${range.from}.jpg`}
+            />
+          )}
         </>
       )}
 
